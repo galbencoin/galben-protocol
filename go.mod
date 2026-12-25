@@ -15,5 +15,5 @@ require (
 
 require (
 	galben.org/node/internal/block v0.0.0-20261225221746-9a2be433c166
-	galben.org/node/internal/poas/pow v0.0.0-20261225222104-b4a3a846172f
+	galben.org/node/internal/poas/pow v0.0.0-20261225223935-e5cc791ac4d2
 )
