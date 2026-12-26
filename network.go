@@ -13,9 +13,20 @@ const (
 	ProductionNetwork
 )
 
-// Consensus holds the parameters calibrated per network. The remaining
-// version 1 rules are fixed by their respective protocol packages.
+// Consensus holds the difficulty parameters calibrated per network.
 type Consensus = pow.Parameters
+
+// BlockRules are runtime testnet settings. The zero struct selects the
+// compiled rules. These fields are not part of the network identifier.
+type BlockRules struct {
+	MinimumBlockInterval        uint64
+	ASRWindow                   uint64
+	StakeActivationHeight       uint64
+	StakeLockBlocks             uint64
+	MaxBlockSize                int
+	MaxTransactionsPerBlock     int
+	MaxRecipientsPerTransaction int
+}
 
 // NetworkConfig describes an existing network, after genesis creation.
 type NetworkConfig struct {
@@ -23,6 +34,7 @@ type NetworkConfig struct {
 	ChainID          [ChainIDSize]byte
 	GenesisBlockHash [pow.HashSize]byte
 	Consensus        Consensus
+	Rules            BlockRules
 }
 
 // NewTestNetwork uses the functional testing parameters only.
@@ -59,6 +71,9 @@ func (cfg NetworkConfig) Validate() error {
 	}
 	if cfg.GenesisBlockHash == [pow.HashSize]byte{} {
 		return errors.New("missing genesis block hash")
+	}
+	if cfg.Rules != (BlockRules{}) && cfg.Mode != TestNetwork {
+		return errors.New("experimental block rules require testnet")
 	}
 	if cfg.Consensus.BaseDifficulty <= 1 || cfg.Consensus.DifficultyGrowthInterval == 0 {
 		return errors.New("invalid difficulty parameters")
