@@ -10,19 +10,22 @@ import (
 
 func TestBlockTiming(t *testing.T) {
 	const interval protocol.BlockInterval = block.MinimumBlockInterval
+	const step = uint64(block.MinimumBlockInterval)
+	const timestamp = 10 * step
+	const activation = timestamp + step
 	for _, tc := range []struct {
 		timestamp, activation, parent, now uint64
 		status                             protocol.TimeStatus
 		err                                error
 	}{
-		{299, 300, 0, 300, protocol.TimeReady, nil},
-		{300, 600, 300, 239, protocol.PendingValidation, nil},
-		{300, 600, 300, 240, protocol.PendingActivation, nil},
-		{300, 600, 300, 599, protocol.PendingActivation, nil},
-		{300, 600, 300, 600, protocol.TimeReady, nil},
-		{300, 600, 300, 2000, protocol.TimeReady, nil},
-		{299, 300, 300, 301, protocol.TimeInvalid, protocol.ErrBeforeParent},
-		{300, 300, 0, 600, protocol.TimeInvalid, protocol.ErrInvalidActivation},
+		{step - 1, step, 0, step, protocol.TimeReady, nil},
+		{timestamp, activation, timestamp, timestamp - protocol.MaxFutureTimestamp - 1, protocol.PendingValidation, nil},
+		{timestamp, activation, timestamp, timestamp - protocol.MaxFutureTimestamp, protocol.PendingActivation, nil},
+		{timestamp, activation, timestamp, activation - 1, protocol.PendingActivation, nil},
+		{timestamp, activation, timestamp, activation, protocol.TimeReady, nil},
+		{timestamp, activation, timestamp, activation + 100, protocol.TimeReady, nil},
+		{step - 1, step, step, step + 1, protocol.TimeInvalid, protocol.ErrBeforeParent},
+		{step, step, 0, 2 * step, protocol.TimeInvalid, protocol.ErrInvalidActivation},
 		{math.MaxUint64, 0, 0, math.MaxUint64, protocol.TimeInvalid, protocol.ErrTimeOverflow},
 	} {
 		got, err := interval.CheckBlock(tc.timestamp, tc.activation, tc.parent, tc.now)
@@ -36,13 +39,13 @@ func TestBlockTiming(t *testing.T) {
 	if _, err := protocol.BlockInterval(0).Activation(1); err != protocol.ErrInvalidInterval {
 		t.Fatal(err)
 	}
-	if err := interval.CheckGenesis(300, 300); err != nil {
+	if err := interval.CheckGenesis(step, step); err != nil {
 		t.Fatal(err)
 	}
-	if err := interval.CheckGenesis(301, 301); err != protocol.ErrInvalidGenesisTime {
+	if err := interval.CheckGenesis(step+1, step+1); err != protocol.ErrInvalidGenesisTime {
 		t.Fatal(err)
 	}
-	if err := interval.CheckGenesis(300, 600); err != protocol.ErrInvalidActivation {
+	if err := interval.CheckGenesis(step, 2*step); err != protocol.ErrInvalidActivation {
 		t.Fatal(err)
 	}
 	if err := protocol.BlockInterval(0).CheckGenesis(0, 0); err != protocol.ErrInvalidInterval {

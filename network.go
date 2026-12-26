@@ -51,6 +51,9 @@ func (cfg NetworkConfig) Validate() error {
 	if cfg.Mode != TestNetwork && cfg.Mode != ProductionNetwork {
 		return errors.New("unknown network mode")
 	}
+	if cfg.Mode != CompiledNetworkMode {
+		return errors.New("network mode does not match compiled consensus profile")
+	}
 	if cfg.ChainID == [ChainIDSize]byte{} {
 		return errors.New("missing chain ID")
 	}
