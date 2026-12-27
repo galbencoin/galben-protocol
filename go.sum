@@ -1,4 +1,4 @@
 galben.org/node/internal/monetary v1.0.0 h1:AkGbmm0wklGV+1n67QE2uKN1VoX239Y3nHan5RPk6rM=
 galben.org/node/internal/monetary v1.0.0/go.mod h1:PrWB3RSZEumJzD/JnLqaYAN8OsftocjbxIWpVCURv7M=
-galben.org/node/internal/poas/pow v1.0.0 h1:VKT8JWnxVuSkEhjZqC9l8LudFFgvABWqu0uHr/pV8Go=
-galben.org/node/internal/poas/pow v1.0.0/go.mod h1:DL20KpkLPeaoOdV6P7Wf3XqqShxoEiK6YF3RB2jJumo=
+galben.org/node/internal/poas/pow v1.0.1-0.20261227160345-aede55033343 h1:iH6MjP/Zvcc60pqwoKzxGSweAmEmv1Ix4eGiU1zM9D8=
+galben.org/node/internal/poas/pow v1.0.1-0.20261227160345-aede55033343/go.mod h1:45rKArKbCNQaH32i7QPHf90d4YzZuE1h7hSBSzrsgX8=
