@@ -6,6 +6,8 @@ import (
 	"galben.org/node/internal/poas/pow"
 )
 
+const testnetBaseDifficulty = 10
+
 type NetworkMode uint8
 
 const (
@@ -40,7 +42,7 @@ type NetworkConfig struct {
 // NewTestNetwork uses the functional testing parameters only.
 func NewTestNetwork(id [ChainIDSize]byte, genesis [pow.HashSize]byte) (NetworkConfig, error) {
 	return newNetwork(TestNetwork, id, genesis, Consensus{
-		BaseDifficulty:           pow.BaseDifficulty,
+		BaseDifficulty:           testnetBaseDifficulty,
 		DifficultyGrowthInterval: pow.DifficultyGrowthInterval,
 	})
 }
@@ -58,7 +60,8 @@ func newNetwork(mode NetworkMode, id [ChainIDSize]byte, genesis [pow.HashSize]by
 	return cfg, nil
 }
 
-// Validate treats all-zero identifiers as missing configuration.
+// Validate checks the compiled profile, nonzero identifiers, difficulty and
+// permission to override rules. The block package checks individual rule values.
 func (cfg NetworkConfig) Validate() error {
 	if cfg.Mode != TestNetwork && cfg.Mode != ProductionNetwork {
 		return errors.New("unknown network mode")
