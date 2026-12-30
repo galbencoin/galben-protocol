@@ -50,10 +50,75 @@ Timestamps are in Unix seconds. An ordinary block activates at the next multiple
 
 `Encoder` appends big-endian integers and fixed-size fields without padding or length prefixes. `Decoder` reads one frame. A failed read consumes no bytes, and `Finish` returns `ErrTrailingData` if any bytes remain.
 
+## Flow
+
+```text
+startup:  NewTestNetwork or NewProductionNetwork -> Validate -> NetworkConfig
+block:    CheckBlock(timestamp, activation, parent activation, now) -> TimeStatus
+frame:    Encoder -> bytes -> Decoder -> Finish
+```
+
+`NetworkConfig` is created once at startup and passed by value to the modules that validate, store and transmit blocks.
+
+## Ports and adapters
+
+The module does not define interfaces. It provides the values that every other module agrees on, and imports only `galben-poas-pow` for the difficulty parameters.
+
+| Consumer | Uses |
+| --- | --- |
+| `galben-node` | Network constructors and the compiled mode |
+| `galben-block`, `galben-state`, `galben-validation`, `galben-mining` | `NetworkConfig`, `BlockRules` and `BlockInterval` |
+| `galben-transaction`, `galben-mempool` | `Encoder` and `WithinClockLimit` |
+| `galben-p2p`, `galben-p2p-discovery`, `galben-p2p-service` | Chain ID and network mode, to separate the networks |
+| `galben-storage-disk`, `galben-ledger` | `NetworkConfig`, to check that a database belongs to the network |
+
+The local clock is always an argument (`now`). The caller chooses the time source, so the rules can be tested without waiting.
+
+## Example
+
+Save this as `example_test.go` in this directory and run `go test -run Example`.
+
+```go
+package protocol_test
+
+import (
+	"fmt"
+
+	"galben.org/node/internal/protocol"
+)
+
+func Example() {
+	interval := protocol.BlockInterval(300)
+	activation, _ := interval.Activation(1_000)
+	status, err := interval.CheckBlock(1_000, activation, 900, 1_100)
+	fmt.Println(activation, status == protocol.PendingActivation, err)
+
+	var e protocol.Encoder
+	e.Uint16(7)
+	e.Uint64(42)
+	d := protocol.NewDecoder(e)
+	a, _ := d.Uint16()
+	b, _ := d.Uint64()
+	fmt.Println(a, b, d.Finish())
+	// Output:
+	// 1200 true <nil>
+	// 7 42 <nil>
+}
+```
+
 ## Requirements
 
 - Go 1.27.4 or later, as specified in `go.mod`.
 - The `galben-poas-pow` and `galben-monetary` module versions pinned in `go.mod`, from the module cache or a configured proxy, or their sibling checkouts in a local Go workspace.
+
+## Build
+
+This is a library, so `go build` only checks that it compiles. Build it once for each profile:
+
+```sh
+go build ./...
+go build -tags=testnet ./...
+```
 
 ## Testing
 

@@ -1,3 +1,5 @@
+// Activation times and clock limits.
+
 package protocol
 
 import (

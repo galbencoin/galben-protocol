@@ -1,3 +1,5 @@
+// Validation of the network configuration and its stored fields.
+
 package protocol
 
 import (

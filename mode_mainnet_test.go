@@ -1,5 +1,7 @@
 //go:build !testnet
 
+// Values compiled into the production profile.
+
 package protocol
 
 import "testing"

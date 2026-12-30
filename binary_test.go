@@ -1,3 +1,5 @@
+// Binary fields and incomplete reads.
+
 package protocol
 
 import (

@@ -1,5 +1,7 @@
 //go:build testnet
 
+// Values compiled into the test profile.
+
 package protocol
 
 import "testing"
