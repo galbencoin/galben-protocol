@@ -8,7 +8,7 @@ This repository is an internal Go module of the Galben node (`galben.org/node/in
 
 - Network configuration and consensus parameters
 - Block timing and activation rules
-- Binary encoding and decoding
+- Binary encoding
 
 ## Network configuration
 
@@ -48,14 +48,14 @@ Timestamps are in Unix seconds. An ordinary block activates at the next multiple
 
 ## Binary encoding
 
-`Encoder` appends big-endian integers and fixed-size fields without padding or length prefixes. `Decoder` reads one frame. A failed read consumes no bytes, and `Finish` returns `ErrTrailingData` if any bytes remain.
+`Encoder` appends big-endian integers without padding or length prefixes. The decoders in `galben-transaction` and `galben-block` return `ErrTrailingData` if any bytes remain.
 
 ## Flow
 
 ```text
 startup:  NewTestNetwork or NewProductionNetwork -> Validate -> NetworkConfig
 block:    CheckBlock(timestamp, activation, parent activation, now) -> TimeStatus
-frame:    Encoder -> bytes -> Decoder -> Finish
+frame:    Encoder -> bytes
 ```
 
 `NetworkConfig` is created once at startup and passed by value to the modules that validate, store and transmit blocks.
@@ -96,13 +96,10 @@ func Example() {
 	var e protocol.Encoder
 	e.Uint16(7)
 	e.Uint64(42)
-	d := protocol.NewDecoder(e)
-	a, _ := d.Uint16()
-	b, _ := d.Uint64()
-	fmt.Println(a, b, d.Finish())
+	fmt.Printf("%x\n", e)
 	// Output:
 	// 1200 true <nil>
-	// 7 42 <nil>
+	// 0007000000000000002a
 }
 ```
 
